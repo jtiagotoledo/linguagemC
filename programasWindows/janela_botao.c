@@ -1,14 +1,30 @@
 #include <windows.h>
 
 #define ID_BOTAO 1
+#define ID_TEXTO 2
+
+HWND hCaixaTexto;
+char textoDigitado[100];
 
 void CliqueBotao(HWND hwnd){
-    MessageBox(hwnd, "O botao foi clicado", "Aviso", MB_OK);
+    GetWindowText(hCaixaTexto,textoDigitado,sizeof(textoDigitado));
+    MessageBox(hwnd, textoDigitado, "Aviso", MB_OK);
 }
 
 LRESULT CALLBACK ProcedimentoJanela(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
         case WM_CREATE:
+
+            hCaixaTexto = CreateWindow(
+                "EDIT",
+                "",
+                WS_VISIBLE | WS_CHILD | WS_BORDER | ES_AUTOHSCROLL,
+                90,50,200,28,
+                hwnd, 
+                (HMENU)ID_TEXTO, 
+                NULL, NULL
+            );
+
             CreateWindow(
                 "BUTTON",
                 "Clique Aqui",
