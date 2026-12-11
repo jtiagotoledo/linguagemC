@@ -1,30 +1,45 @@
 #include <windows.h>
+#include <commctrl.h>
+#include "cpf.h"
+
+#pragma comment(linker,"\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #define ID_BOTAO 1
 #define ID_TEXTO 2
 
 HWND hCaixaTexto;
-char textoDigitado[100];
+char textoDigitado[20];
 
 void CliqueBotao(HWND hwnd){
     GetWindowText(hCaixaTexto,textoDigitado,sizeof(textoDigitado));
-    MessageBox(hwnd, textoDigitado, "Aviso", MB_OK);
+    if(validarCpf(textoDigitado)){
+        MessageBox(hwnd, "O CPF informado e valido!", "Resultado", MB_OK | MB_ICONINFORMATION);
+    }else{
+        MessageBox(hwnd, "Cpf invalido!\nUse o formato: 123.456.789-00", "Erro", MB_OK | MB_ICONERROR);
+    }
 }
 
 LRESULT CALLBACK ProcedimentoJanela(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
         case WM_CREATE:
 
+            HFONT hFonte = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
+
             hCaixaTexto = CreateWindow(
                 "EDIT",
                 "",
-                WS_VISIBLE | WS_CHILD | WS_BORDER | ES_AUTOHSCROLL,
-                90,50,200,28,
+                WS_VISIBLE | WS_CHILD | WS_BORDER | ES_AUTOHSCROLL | ES_CENTER,
+                90,50,200,26,
                 hwnd, 
                 (HMENU)ID_TEXTO, 
                 NULL, NULL
             );
 
+            SendMessage(hCaixaTexto, WM_SETFONT, (WPARAM) hFonte, TRUE);
+            SendMessageW(hCaixaTexto, EM_SETCUEBANNER, TRUE, (LPARAM)L"123.456.789-00");
+            SendMessage(hCaixaTexto, EM_LIMITTEXT, 14, 0);
+
+            
             CreateWindow(
                 "BUTTON",
                 "Clique Aqui",
